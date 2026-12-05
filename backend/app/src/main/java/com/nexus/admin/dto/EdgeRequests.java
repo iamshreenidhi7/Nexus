@@ -1,5 +1,6 @@
 package com.nexus.admin.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nexus.common.text.Text;
 import com.nexus.routing.model.EdgeType;
 import jakarta.validation.constraints.DecimalMax;
@@ -18,6 +19,7 @@ public final class EdgeRequests {
     private EdgeRequests() {
     }
 
+    @Schema(name = "EdgeCreateRequest")
     public record Create(
             @NotNull Long sourceNodeId,
             @NotNull Long targetNodeId,
@@ -33,6 +35,7 @@ public final class EdgeRequests {
         }
     }
 
+    @Schema(name = "EdgeUpdateRequest")
     public record Update(
             @NotNull Long sourceNodeId,
             @NotNull Long targetNodeId,

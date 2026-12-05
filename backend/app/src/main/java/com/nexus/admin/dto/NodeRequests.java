@@ -1,5 +1,6 @@
 package com.nexus.admin.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nexus.common.text.Text;
 import com.nexus.graph.NodeType;
 import jakarta.validation.constraints.DecimalMax;
@@ -17,6 +18,7 @@ public final class NodeRequests {
     private NodeRequests() {
     }
 
+    @Schema(name = "NodeCreateRequest")
     public record Create(
             @NotNull Long floorId,
             @NotBlank @Pattern(regexp = "^[A-Z0-9_]{2,40}$",
@@ -33,6 +35,7 @@ public final class NodeRequests {
         }
     }
 
+    @Schema(name = "NodeUpdateRequest")
     public record Update(
             @NotNull Long floorId,
             @NotBlank @Pattern(regexp = "^[A-Z0-9_]{2,40}$",

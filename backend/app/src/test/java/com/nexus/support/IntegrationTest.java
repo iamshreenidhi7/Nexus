@@ -68,7 +68,9 @@ public abstract class IntegrationTest {
     }
 
     private static PostgreSQLContainer<?> startContainer() {
-        PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:16-alpine");
+        // The runtime role must exist before Flyway runs so the DB2 grants are applied and testable.
+        PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:16-alpine")
+                .withInitScript("db/create-runtime-role.sql");
         container.start();
         return container;
     }

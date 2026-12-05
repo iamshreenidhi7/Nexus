@@ -54,6 +54,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check generated API types are up to date
+        # IMPLEMENTATION_PLAN T2.6: src/lib/api/generated/ must match docs/openapi.json (which the
+        # backend's OpenApiContractTest keeps equal to the code). Run `npm run api:generate` and commit.
+        run: |
+          npm run api:generate
+          if [ -n "$(git status --porcelain -- src/lib/api/generated)" ]; then
+            git status --porcelain -- src/lib/api/generated
+            git diff -- src/lib/api/generated | head -100
+            echo "::error::src/lib/api/generated is out of date with docs/openapi.json. Run 'npm run api:generate' and commit the result."
+            exit 1
+          fi
+
       - name: Type-check
         run: npm run typecheck
 
