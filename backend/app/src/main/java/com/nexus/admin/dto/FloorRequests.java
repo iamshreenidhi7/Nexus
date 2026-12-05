@@ -1,5 +1,6 @@
 package com.nexus.admin.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nexus.common.text.Text;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -18,6 +19,7 @@ public final class FloorRequests {
     private FloorRequests() {
     }
 
+    @Schema(name = "FloorCreateRequest")
     public record Create(
             @NotNull Long buildingId,
             @NotNull @Min(-10) @Max(200) Integer level,
@@ -35,6 +37,7 @@ public final class FloorRequests {
         }
     }
 
+    @Schema(name = "FloorUpdateRequest")
     public record Update(
             @NotNull @Min(-10) @Max(200) Integer level,
             @NotBlank @Size(max = 60) String name,

@@ -1,6 +1,7 @@
 package com.nexus;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.nexus.support.IntegrationTest;
 import java.util.HashSet;
@@ -57,5 +58,39 @@ class DatabaseSchemaTest extends IntegrationTest {
 
         assertThat(constraints).containsAll(REQUIRED_CONSTRAINTS);
         assertThat(indexes).containsAll(REQUIRED_INDEXES);
+    }
+
+    /**
+     * DATABASE.md §8.2 (DB2): the runtime role gets DML only, history is append-only and obstacles
+     * are never deleted directly. Skipped against an external test database without {@code nexus_app}.
+     */
+    @Test
+    void runtimeRoleHasOnlyTheDocumentedPrivileges() {
+        Boolean roleExists = jdbcTemplate.queryForObject(
+                "select exists (select 1 from pg_roles where rolname = 'nexus_app')", Boolean.class);
+        assumeTrue(Boolean.TRUE.equals(roleExists), "nexus_app role not present in this database");
+
+        assertThat(privilege("schema", "nexus", "USAGE")).isTrue();
+        assertThat(privilege("schema", "nexus", "CREATE")).as("no DDL for the runtime role").isFalse();
+        for (String table : TABLES) {
+            assertThat(privilege("table", "nexus." + table, "SELECT")).as(table + " SELECT").isTrue();
+            assertThat(privilege("table", "nexus." + table, "INSERT")).as(table + " INSERT").isTrue();
+            assertThat(privilege("table", "nexus." + table, "TRUNCATE")).as(table + " TRUNCATE").isFalse();
+            assertThat(privilege("table", "nexus." + table, "UPDATE"))
+                    .as(table + " UPDATE").isEqualTo(!table.equals("route_history"));
+            assertThat(privilege("table", "nexus." + table, "DELETE"))
+                    .as(table + " DELETE").isEqualTo(!table.equals("obstacles"));
+        }
+        assertThat(privilege("table", "nexus.flyway_schema_history", "INSERT"))
+                .as("runtime role cannot rewrite migration history").isFalse();
+    }
+
+    private static final List<String> TABLES = List.of("users", "buildings", "floors", "navigation_nodes",
+            "navigation_edges", "locations", "obstacles", "route_history");
+
+    private boolean privilege(String kind, String object, String privilege) {
+        String function = kind.equals("schema") ? "has_schema_privilege" : "has_table_privilege";
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "select " + function + "('nexus_app', ?, ?)", Boolean.class, object, privilege));
     }
 }

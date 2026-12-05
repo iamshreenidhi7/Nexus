@@ -1,5 +1,6 @@
 package com.nexus.admin.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nexus.building.LocationType;
 import com.nexus.common.text.Text;
 import jakarta.validation.Valid;
@@ -27,6 +28,7 @@ public final class LocationRequests {
                     @Digits(integer = 6, fraction = 2) BigDecimal depth) {
     }
 
+    @Schema(name = "LocationCreateRequest")
     public record Create(
             @NotNull Long floorId,
             @NotNull Long nodeId,
@@ -43,6 +45,7 @@ public final class LocationRequests {
         }
     }
 
+    @Schema(name = "LocationUpdateRequest")
     public record Update(
             @NotNull Long floorId,
             @NotNull Long nodeId,

@@ -26,7 +26,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Update"
+                "$ref" : "#/components/schemas/NodeUpdateRequest"
               }
             }
           },
@@ -89,7 +89,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Update"
+                "$ref" : "#/components/schemas/LocationUpdateRequest"
               }
             }
           },
@@ -144,7 +144,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Update"
+                "$ref" : "#/components/schemas/FloorUpdateRequest"
               }
             }
           },
@@ -199,7 +199,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Update"
+                "$ref" : "#/components/schemas/EdgeUpdateRequest"
               }
             }
           },
@@ -254,7 +254,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Update"
+                "$ref" : "#/components/schemas/BuildingUpdateRequest"
               }
             }
           },
@@ -494,7 +494,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Create"
+                "$ref" : "#/components/schemas/NodeCreateRequest"
               }
             }
           },
@@ -593,7 +593,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Create"
+                "$ref" : "#/components/schemas/LocationCreateRequest"
               }
             }
           },
@@ -669,7 +669,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Create"
+                "$ref" : "#/components/schemas/FloorCreateRequest"
               }
             }
           },
@@ -769,7 +769,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Create"
+                "$ref" : "#/components/schemas/EdgeCreateRequest"
               }
             }
           },
@@ -837,7 +837,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/Create"
+                "$ref" : "#/components/schemas/BuildingCreateRequest"
               }
             }
           },
@@ -1183,7 +1183,7 @@
   },
   "components" : {
     "schemas" : {
-      "Update" : {
+      "NodeUpdateRequest" : {
         "type" : "object",
         "properties" : {
           "floorId" : {
@@ -1239,7 +1239,7 @@
             "type" : "string"
           },
           "name" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "type" : {
             "type" : "string",
@@ -1266,7 +1266,74 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "code", "createdAt", "floorId", "id", "name", "selectable", "type", "updatedAt", "version", "x", "y" ]
+      },
+      "LocationUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "floorId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "roomCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ROOM", "LAB", "OFFICE", "CLASSROOM", "RESTROOM", "FACILITY", "ENTRANCE", "OTHER" ]
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "rect" : {
+            "$ref" : "#/components/schemas/Rect"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "floorId", "name", "nodeId", "rect", "type", "version" ]
+      },
+      "Rect" : {
+        "type" : "object",
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "y" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "width" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "depth" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          }
+        },
+        "required" : [ "depth", "width", "x", "y" ]
       },
       "AdminLocationResponse" : {
         "type" : "object",
@@ -1287,14 +1354,14 @@
             "type" : "string"
           },
           "roomCode" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "type" : {
             "type" : "string",
             "enum" : [ "ROOM", "LAB", "OFFICE", "CLASSROOM", "RESTROOM", "FACILITY", "ENTRANCE", "OTHER" ]
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "rect" : {
             "$ref" : "#/components/schemas/RectResponse"
@@ -1311,7 +1378,8 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "createdAt", "description", "floorId", "id", "name", "nodeId", "rect", "roomCode", "type", "updatedAt", "version" ]
       },
       "RectResponse" : {
         "type" : "object",
@@ -1328,7 +1396,49 @@
           "depth" : {
             "type" : "number"
           }
-        }
+        },
+        "required" : [ "depth", "width", "x", "y" ]
+      },
+      "FloorUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : -10
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "shortLabel" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z0-9]{1,3}$"
+          },
+          "elevationMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "widthMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "depthMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "depthMeters", "level", "name", "shortLabel", "version", "widthMeters" ]
       },
       "AdminFloorResponse" : {
         "type" : "object",
@@ -1372,7 +1482,46 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "buildingId", "createdAt", "depthMeters", "elevationMeters", "id", "level", "name", "shortLabel", "updatedAt", "version", "widthMeters" ]
+      },
+      "EdgeUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sourceNodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "targetNodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "CORRIDOR", "DOOR", "STAIRS", "ELEVATOR" ]
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "distanceMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "bidirectional" : {
+            "type" : "boolean"
+          },
+          "accessible" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "distanceMeters", "sourceNodeId", "targetNodeId", "type", "version" ]
       },
       "AdminEdgeResponse" : {
         "type" : "object",
@@ -1398,7 +1547,7 @@
             "enum" : [ "CORRIDOR", "DOOR", "STAIRS", "ELEVATOR" ]
           },
           "label" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "distanceMeters" : {
             "type" : "number"
@@ -1416,7 +1565,7 @@
             "type" : "boolean"
           },
           "blockedReason" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "version" : {
             "type" : "integer",
@@ -1430,7 +1579,33 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "accessible", "available", "bidirectional", "blocked", "blockedReason", "buildingId", "createdAt", "distanceMeters", "id", "label", "sourceNodeId", "targetNodeId", "type", "updatedAt", "version" ]
+      },
+      "BuildingUpdateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "address" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "name", "version" ]
       },
       "AdminBuildingResponse" : {
         "type" : "object",
@@ -1443,10 +1618,10 @@
             "type" : "string"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "address" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "version" : {
             "type" : "integer",
@@ -1460,7 +1635,8 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "address", "createdAt", "description", "id", "name", "updatedAt", "version" ]
       },
       "PreferencesRequest" : {
         "type" : "object",
@@ -1532,14 +1708,15 @@
             "format" : "int64"
           },
           "targetFloorId" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int64"
           },
           "distanceMeters" : {
             "type" : "number",
             "format" : "double"
           }
-        }
+        },
+        "required" : [ "distanceMeters", "floorId", "index", "kind", "nodeId", "targetFloorId", "text" ]
       },
       "PreferencesResponse" : {
         "type" : "object",
@@ -1553,7 +1730,8 @@
           "preferElevator" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "avoidStairs", "preferElevator", "wheelchairAccessible" ]
       },
       "RouteResponse" : {
         "type" : "object",
@@ -1563,14 +1741,14 @@
             "enum" : [ "FOUND", "NO_ROUTE" ]
           },
           "reason" : {
-            "type" : "string",
-            "enum" : [ "UNREACHABLE", "NO_ACCESSIBLE_ROUTE" ]
+            "type" : [ "null", "string" ],
+            "enum" : [ "UNREACHABLE", "NO_ACCESSIBLE_ROUTE", null ]
           },
           "alreadyAtDestination" : {
             "type" : "boolean"
           },
           "routeId" : {
-            "type" : "string",
+            "type" : [ "null", "string" ],
             "format" : "uuid"
           },
           "algorithm" : {
@@ -1625,7 +1803,8 @@
               "format" : "int64"
             }
           }
-        }
+        },
+        "required" : [ "algorithm", "alreadyAtDestination", "blockedEdgeIds", "distanceMeters", "edgeIds", "estimatedTimeSeconds", "floorChanges", "floorIds", "instructions", "nodeIds", "preferences", "reason", "routeId", "status" ]
       },
       "CompareRequest" : {
         "type" : "object",
@@ -1659,8 +1838,8 @@
             "enum" : [ "FOUND", "NO_ROUTE" ]
           },
           "reason" : {
-            "type" : "string",
-            "enum" : [ "UNREACHABLE", "NO_ACCESSIBLE_ROUTE" ]
+            "type" : [ "null", "string" ],
+            "enum" : [ "UNREACHABLE", "NO_ACCESSIBLE_ROUTE", null ]
           },
           "nodeIds" : {
             "type" : "array",
@@ -1699,7 +1878,8 @@
             "type" : "number",
             "format" : "double"
           }
-        }
+        },
+        "required" : [ "algorithm", "averageExecutionTimeMicros", "distanceMeters", "edgeIds", "exploredNodeCount", "exploredNodeIds", "nodeIds", "pathEdgeCount", "reason", "status" ]
       },
       "CompareResponse" : {
         "type" : "object",
@@ -1717,7 +1897,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "results", "runs", "sameDistance" ]
       },
       "RegisterRequest" : {
         "type" : "object",
@@ -1757,7 +1938,8 @@
             "type" : "string",
             "enum" : [ "USER", "ADMIN" ]
           }
-        }
+        },
+        "required" : [ "email", "id", "name", "role" ]
       },
       "LoginRequest" : {
         "type" : "object",
@@ -1775,7 +1957,7 @@
         },
         "required" : [ "email", "password" ]
       },
-      "Create" : {
+      "NodeCreateRequest" : {
         "type" : "object",
         "properties" : {
           "floorId" : {
@@ -1812,13 +1994,146 @@
         },
         "required" : [ "code", "floorId", "type", "x", "y" ]
       },
+      "LocationCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "floorId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "roomCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ROOM", "LAB", "OFFICE", "CLASSROOM", "RESTROOM", "FACILITY", "ENTRANCE", "OTHER" ]
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "rect" : {
+            "$ref" : "#/components/schemas/Rect"
+          }
+        },
+        "required" : [ "floorId", "name", "nodeId", "rect", "type" ]
+      },
+      "FloorCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "buildingId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : -10
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "shortLabel" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^[A-Z0-9]{1,3}$"
+          },
+          "elevationMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "widthMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "depthMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          }
+        },
+        "required" : [ "buildingId", "depthMeters", "level", "name", "shortLabel", "widthMeters" ]
+      },
+      "EdgeCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sourceNodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "targetNodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "CORRIDOR", "DOOR", "STAIRS", "ELEVATOR" ]
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "distanceMeters" : {
+            "type" : "number",
+            "maximum" : 999999.99,
+            "minimum" : 0.0
+          },
+          "bidirectional" : {
+            "type" : "boolean"
+          },
+          "accessible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "distanceMeters", "sourceNodeId", "targetNodeId", "type" ]
+      },
+      "BuildingCreateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "address" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
       "EdgeStatusResponse" : {
         "type" : "object",
         "properties" : {
           "edge" : {
             "$ref" : "#/components/schemas/AdminEdgeResponse"
           }
-        }
+        },
+        "required" : [ "edge" ]
       },
       "BlockEdgeRequest" : {
         "type" : "object",
@@ -1840,7 +2155,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "affectedRouteCount", "edge" ]
       },
       "AvailabilityRequest" : {
         "type" : "object",
@@ -1855,7 +2171,8 @@
         "type" : "object",
         "properties" : {
           "id" : {
-            "type" : "string"
+            "type" : "string",
+            "enum" : [ "ASTAR", "DIJKSTRA" ]
           },
           "name" : {
             "type" : "string"
@@ -1863,7 +2180,8 @@
           "default" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "default", "id", "name" ]
       },
       "ItemsResponseAlgorithmInfoResponse" : {
         "type" : "object",
@@ -1874,7 +2192,8 @@
               "$ref" : "#/components/schemas/AlgorithmInfoResponse"
             }
           }
-        }
+        },
+        "required" : [ "items" ]
       },
       "ItemsResponseSearchResultResponse" : {
         "type" : "object",
@@ -1885,7 +2204,8 @@
               "$ref" : "#/components/schemas/SearchResultResponse"
             }
           }
-        }
+        },
+        "required" : [ "items" ]
       },
       "SearchResultResponse" : {
         "type" : "object",
@@ -1898,7 +2218,7 @@
             "type" : "string"
           },
           "roomCode" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "type" : {
             "type" : "string",
@@ -1918,7 +2238,8 @@
           "floorName" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "floorId", "floorName", "floorShortLabel", "id", "name", "nodeId", "roomCode", "type" ]
       },
       "BuildingResponse" : {
         "type" : "object",
@@ -1931,12 +2252,13 @@
             "type" : "string"
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "address" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           }
-        }
+        },
+        "required" : [ "address", "description", "id", "name" ]
       },
       "ItemsResponseBuildingResponse" : {
         "type" : "object",
@@ -1947,7 +2269,8 @@
               "$ref" : "#/components/schemas/BuildingResponse"
             }
           }
-        }
+        },
+        "required" : [ "items" ]
       },
       "BuildingMapResponse" : {
         "type" : "object",
@@ -1983,7 +2306,8 @@
             "type" : "string",
             "format" : "date-time"
           }
-        }
+        },
+        "required" : [ "building", "edges", "floors", "generatedAt", "locations", "nodes" ]
       },
       "EdgeResponse" : {
         "type" : "object",
@@ -2005,7 +2329,7 @@
             "enum" : [ "CORRIDOR", "DOOR", "STAIRS", "ELEVATOR" ]
           },
           "label" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "distanceMeters" : {
             "type" : "number"
@@ -2023,9 +2347,10 @@
             "type" : "boolean"
           },
           "blockedReason" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           }
-        }
+        },
+        "required" : [ "accessible", "available", "bidirectional", "blocked", "blockedReason", "distanceMeters", "id", "label", "sourceNodeId", "targetNodeId", "type" ]
       },
       "FloorResponse" : {
         "type" : "object",
@@ -2057,7 +2382,8 @@
           "depthMeters" : {
             "type" : "number"
           }
-        }
+        },
+        "required" : [ "buildingId", "depthMeters", "elevationMeters", "id", "level", "name", "shortLabel", "widthMeters" ]
       },
       "LocationResponse" : {
         "type" : "object",
@@ -2078,19 +2404,20 @@
             "type" : "string"
           },
           "roomCode" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "type" : {
             "type" : "string",
             "enum" : [ "ROOM", "LAB", "OFFICE", "CLASSROOM", "RESTROOM", "FACILITY", "ENTRANCE", "OTHER" ]
           },
           "description" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "rect" : {
             "$ref" : "#/components/schemas/RectResponse"
           }
-        }
+        },
+        "required" : [ "description", "floorId", "id", "name", "nodeId", "rect", "roomCode", "type" ]
       },
       "NodeResponse" : {
         "type" : "object",
@@ -2107,7 +2434,7 @@
             "type" : "string"
           },
           "name" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "type" : {
             "type" : "string",
@@ -2122,7 +2449,8 @@
           "selectable" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "code", "floorId", "id", "name", "selectable", "type", "x", "y" ]
       },
       "ActorRef" : {
         "type" : "object",
@@ -2134,7 +2462,8 @@
           "name" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "id", "name" ]
       },
       "ListResponseObstacleResponse" : {
         "type" : "object",
@@ -2157,7 +2486,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       },
       "ObstacleResponse" : {
         "type" : "object",
@@ -2171,26 +2501,35 @@
             "format" : "int64"
           },
           "edgeLabel" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "reason" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
           },
           "createdBy" : {
-            "$ref" : "#/components/schemas/ActorRef"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ActorRef"
+            }, {
+              "type" : "null"
+            } ]
           },
           "resolvedAt" : {
-            "type" : "string",
+            "type" : [ "null", "string" ],
             "format" : "date-time"
           },
           "resolvedBy" : {
-            "$ref" : "#/components/schemas/ActorRef"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ActorRef"
+            }, {
+              "type" : "null"
+            } ]
           }
-        }
+        },
+        "required" : [ "createdAt", "createdBy", "edgeId", "edgeLabel", "id", "reason", "resolvedAt", "resolvedBy" ]
       },
       "ListResponseAdminNodeResponse" : {
         "type" : "object",
@@ -2213,7 +2552,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       },
       "ListResponseAdminLocationResponse" : {
         "type" : "object",
@@ -2236,7 +2576,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       },
       "ListResponseAdminFloorResponse" : {
         "type" : "object",
@@ -2259,7 +2600,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       },
       "ListResponseAdminEdgeResponse" : {
         "type" : "object",
@@ -2282,7 +2624,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       },
       "BlockedEdge" : {
         "type" : "object",
@@ -2291,16 +2634,21 @@
             "$ref" : "#/components/schemas/AdminEdgeResponse"
           },
           "reason" : {
-            "type" : "string"
+            "type" : [ "null", "string" ]
           },
           "blockedAt" : {
             "type" : "string",
             "format" : "date-time"
           },
           "blockedBy" : {
-            "$ref" : "#/components/schemas/ActorRef"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ActorRef"
+            }, {
+              "type" : "null"
+            } ]
           }
-        }
+        },
+        "required" : [ "blockedAt", "blockedBy", "edge", "reason" ]
       },
       "ClosuresResponse" : {
         "type" : "object",
@@ -2317,7 +2665,8 @@
               "$ref" : "#/components/schemas/AdminEdgeResponse"
             }
           }
-        }
+        },
+        "required" : [ "blockedEdges", "unavailableElevators" ]
       },
       "ListResponseAdminBuildingResponse" : {
         "type" : "object",
@@ -2340,7 +2689,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "items", "limit", "offset", "total" ]
       }
     }
   }

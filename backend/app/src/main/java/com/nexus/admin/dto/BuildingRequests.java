@@ -1,5 +1,6 @@
 package com.nexus.admin.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nexus.common.text.Text;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ public final class BuildingRequests {
     private BuildingRequests() {
     }
 
+    @Schema(name = "BuildingCreateRequest")
     public record Create(
             @NotBlank @Size(max = 120) String name,
             @Size(max = 500) String description,
@@ -23,6 +25,7 @@ public final class BuildingRequests {
         }
     }
 
+    @Schema(name = "BuildingUpdateRequest")
     public record Update(
             @NotBlank @Size(max = 120) String name,
             @Size(max = 500) String description,
