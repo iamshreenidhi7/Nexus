@@ -68,3 +68,97 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  e2e:
+    # ARCHITECTURE AD6 / IMPLEMENTATION_PLAN T20.9: journeys J1–J6 with axe checks against the real
+    # backend and seed building, on every push and PR to main.
+    name: End-to-end and accessibility
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: nexus
+          POSTGRES_USER: nexus_owner
+          POSTGRES_PASSWORD: ci-only-database-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready --username=nexus_owner --dbname=nexus"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      E2E_API_ORIGIN: http://localhost:8080
+      E2E_BASE_URL: http://localhost:3000
+      E2E_ADMIN_EMAIL: admin@example.test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Generate throwaway secrets for this run
+        # Never committed and never reused: fresh values per workflow run.
+        run: |
+          admin_password="$(openssl rand -hex 16)"
+          echo "::add-mask::$admin_password"
+          echo "E2E_ADMIN_PASSWORD=$admin_password" >> "$GITHUB_ENV"
+          jwt_secret="$(openssl rand -base64 32)"
+          echo "::add-mask::$jwt_secret"
+          echo "NEXUS_JWT_SECRET=$jwt_secret" >> "$GITHUB_ENV"
+
+      - name: Build backend
+        working-directory: backend
+        run: mvn --batch-mode --no-transfer-progress --projects app --also-make package -DskipTests
+
+      - name: Start backend with the seed building
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: local
+          NEXUS_DB_URL: jdbc:postgresql://localhost:5432/nexus
+          NEXUS_DB_USERNAME: nexus_owner
+          NEXUS_DB_PASSWORD: ci-only-database-password
+          NEXUS_ALLOWED_ORIGINS: http://localhost:3000
+          NEXUS_SEED_SAMPLE_DATA: 'true'
+        run: |
+          NEXUS_ADMIN_EMAIL="$E2E_ADMIN_EMAIL" NEXUS_ADMIN_PASSWORD="$E2E_ADMIN_PASSWORD" \
+            nohup java -jar app/target/app-0.0.1-SNAPSHOT.jar > backend.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://localhost:8080/actuator/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat backend.log
+          exit 1
+
+      - name: Install frontend dependencies and browser
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run end-to-end and accessibility tests
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            frontend/test-results
+            backend/backend.log
+          retention-days: 7

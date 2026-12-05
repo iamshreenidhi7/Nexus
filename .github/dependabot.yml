@@ -1,0 +1,20 @@
+# IMPLEMENTATION_PLAN T1.7 / ARCHITECTURE §14.2: dependency updates for Maven, npm and Actions.
+# Major-version upgrades are separate PRs from feature work (AGENTS.md §6).
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

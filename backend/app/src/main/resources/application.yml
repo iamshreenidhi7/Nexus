@@ -1,6 +1,12 @@
+server:
+  # ARCHITECTURE §16.2: in-flight requests finish on redeploy; WebSocket clients reconnect.
+  shutdown: graceful
+
 spring:
   application:
     name: nexus
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
   datasource:
     url: ${nexus.database.url}
     username: ${nexus.database.username}

@@ -20,4 +20,7 @@ USER nexus
 
 EXPOSE 8080
 
+# ARCHITECTURE §16.2: size the heap from the container's memory limit, not the host's.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
