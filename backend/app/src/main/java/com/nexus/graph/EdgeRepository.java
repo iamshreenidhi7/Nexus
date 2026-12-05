@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 interface EdgeRepository extends JpaRepository<NavigationEdge, Long> {
 
-    /** DATABASE.md Q4 (also GraphLoader projection 2). */
+    /** DATABASE.md Q4. */
     List<NavigationEdge> findByBuildingId(long buildingId);
 
     /** DATABASE.md Q12. */

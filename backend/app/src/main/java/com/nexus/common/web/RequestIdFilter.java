@@ -9,7 +9,11 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerMapping;
 
 /** Adds a safe correlation ID to every request and response. */
 public class RequestIdFilter extends OncePerRequestFilter {
@@ -32,13 +36,36 @@ public class RequestIdFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             long durationMilliseconds = (System.nanoTime() - startedAt) / 1_000_000;
+            // API.md §13.1: method, path template, status, duration, request ID, user ID — never
+            // query strings (search text), bodies, cookies or emails.
             LOGGER.info(
-                    "request_completed method={} path={} status={} durationMs={}",
+                    "request_completed method={} path={} status={} durationMs={} userId={}",
                     request.getMethod(),
-                    request.getRequestURI(),
+                    pathTemplate(request),
                     response.getStatus(),
-                    durationMilliseconds);
+                    durationMilliseconds,
+                    userId());
         }
+    }
+
+    /** The matched route pattern, e.g. {@code /api/admin/edges/{id}/block}; {@code -} when none matched. */
+    static String pathTemplate(HttpServletRequest request) {
+        Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+        if (pattern instanceof String template) {
+            return template;
+        }
+        String uri = request.getRequestURI();
+        // Fixed, ID-free paths (health, docs) are safe to log as they are.
+        return uri.startsWith("/actuator/") || uri.startsWith("/v3/api-docs") || "/ws".equals(uri) ? uri : "-";
+    }
+
+    private static String userId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication instanceof AnonymousAuthenticationToken
+                || !authentication.isAuthenticated()) {
+            return "-";
+        }
+        return authentication.getName();
     }
 
     public static String getRequestId(HttpServletRequest request) {

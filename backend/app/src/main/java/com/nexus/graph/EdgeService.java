@@ -33,6 +33,11 @@ public class EdgeService {
     }
 
     @Transactional(readOnly = true)
+    public List<NavigationEdge> findAllById(java.util.Collection<Long> ids) {
+        return edgeRepository.findAllById(ids);
+    }
+
+    @Transactional(readOnly = true)
     public List<NavigationEdge> findTouchingNode(long nodeId) {
         return edgeRepository.findTouchingNode(nodeId);
     }

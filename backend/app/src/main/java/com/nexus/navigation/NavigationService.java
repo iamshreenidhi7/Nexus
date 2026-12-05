@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Route calculation and algorithm comparison (ARCHITECTURE §5.4, §6.5). Validates the request,
@@ -96,7 +97,8 @@ public class NavigationService {
         return Arrays.stream(Algorithm.values()).map(AlgorithmInfoResponse::from).toList();
     }
 
-    /** N2. */
+    /** N2. One read-only transaction so the request's queries share a connection (NFR-PERF-01). */
+    @Transactional(readOnly = true)
     public RouteResponse route(RouteCommand command) {
         RouteEndpoints endpoints = validate(command.buildingId(), command.sourceNodeId(), command.destinationNodeId(),
                 command.destinationLocationId());
@@ -111,6 +113,7 @@ public class NavigationService {
      * algorithm (PRD FR-OBS-06). The old route is removed; a found route is registered under a
      * new ID and logged with {@code was_reroute = true}.
      */
+    @Transactional(readOnly = true)
     public RouteResponse recalculate(ActiveRoute route) {
         activeRouteRegistry.remove(route.routeId());
         RouteEndpoints endpoints = validate(route.buildingId(), route.sourceNodeId(), route.destinationNodeId(),
@@ -119,6 +122,7 @@ public class NavigationService {
     }
 
     /** N3: both algorithms on one graph, 5 timed runs each, trace from the first run. */
+    @Transactional(readOnly = true)
     public CompareResponse compare(long buildingId, long sourceNodeId, long destinationNodeId,
             NavigationPreferences preferences) {
         validate(buildingId, sourceNodeId, destinationNodeId, null);
@@ -182,8 +186,7 @@ public class NavigationService {
         }
 
         Map<Long, NavigationNode> pathNodes = nodeService.findAllById(result.nodeIds());
-        Map<Long, NavigationEdge> pathEdges = edgeService.findByBuilding(buildingId).stream()
-                .filter(edge -> result.edgeIds().contains(edge.getId()))
+        Map<Long, NavigationEdge> pathEdges = edgeService.findAllById(result.edgeIds()).stream()
                 .collect(Collectors.toMap(NavigationEdge::getId, Function.identity()));
         Map<Long, String> locationNames = new java.util.HashMap<>(endpoints.locationNames());
         locationNames.putAll(locationNamesByNode(locationService.findByNodes(result.nodeIds())));

@@ -1,0 +1,51 @@
+# Render blueprint for the NEXUS backend (ARCHITECTURE §16, AD3; IMPLEMENTATION_PLAN T21.2, T21.5).
+# No secrets here: every value marked `sync: false` is entered in the Render dashboard.
+# The managed PostgreSQL database and its nexus_owner / nexus_app roles are provisioned separately
+# (T21.1, Person 4); its JDBC URL goes into NEXUS_DB_URL.
+services:
+  - type: web
+    name: nexus-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # AD3: an always-on instance. Free instances sleep, which breaks live rerouting.
+    plan: starter
+    # Exactly one instance: the STOMP broker, active-route registry and rate limits are in memory.
+    numInstances: 1
+    healthCheckPath: /actuator/health
+    # Deploys every push to main. Before a release that adds a migration, take a manual database
+    # snapshot first (DATABASE.md §11).
+    autoDeploy: true
+    branch: main
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: NEXUS_DB_URL
+        sync: false # jdbc:postgresql://<host>:5432/<db>?sslmode=require
+      - key: NEXUS_DB_USERNAME
+        sync: false # nexus_app
+      - key: NEXUS_DB_PASSWORD
+        sync: false
+      - key: NEXUS_DB_MIGRATION_USERNAME
+        sync: false # nexus_owner
+      - key: NEXUS_DB_MIGRATION_PASSWORD
+        sync: false
+      - key: NEXUS_JWT_SECRET
+        generateValue: true # 256-bit random, base64
+      - key: NEXUS_JWT_TTL
+        value: PT8H
+      - key: NEXUS_COOKIE_SECURE
+        value: "true"
+      - key: NEXUS_ALLOWED_ORIGINS
+        sync: false # the Vercel production origin, e.g. https://nexus.example.app
+      - key: NEXUS_TRUSTED_PROXY_HOPS
+        value: "2" # Vercel then Render (AP2); verify against the real X-Forwarded-For chain (T21.4)
+      - key: NEXUS_ADMIN_EMAIL
+        sync: false
+      - key: NEXUS_ADMIN_PASSWORD
+        sync: false # change the admin password after the first login (T21.6)
+      - key: NEXUS_SEED_SAMPLE_DATA
+        value: "true" # AD5: demo building in production
+      - key: NEXUS_API_DOCS_ENABLED
+        value: "false"

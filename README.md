@@ -40,4 +40,16 @@ Integration tests start PostgreSQL with Testcontainers (Docker required). Withou
 
 ## Frontend
 
-See `frontend/` (`npm install`, `npm run dev`). Copy `frontend/.env.example` to `.env.local`: `NEXUS_API_ORIGIN` is the backend the `/api` rewrite targets (`http://localhost:8080`), and `NEXT_PUBLIC_WS_URL` is the backend's `/ws`.
+See `frontend/` (`npm install`, `npm run dev`). Copy `frontend/.env.example` to `.env.local`: `NEXUS_API_ORIGIN` is the backend the `/api` rewrite targets (`http://localhost:8080`), and `NEXT_PUBLIC_WS_URL` is the backend's `/ws`. End-to-end tests are described in `frontend/e2e/README.md`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`: backend build and tests (Testcontainers) plus the container image build, frontend checks and build, and then the Playwright + axe journeys against a real backend with the seed building. Dependabot opens weekly update PRs for Maven and npm.
+
+## Deployment
+
+- **Backend (Render):** `infrastructure/render.yaml` defines one always-on Docker service built from `backend/Dockerfile`, health-checked on `/actuator/health`, deploying every push to `main`. Enter every `sync: false` value in the Render dashboard; secrets never go in the repository. `NEXUS_ALLOWED_ORIGINS` must be the Vercel production origin, or the browser's live-update socket is refused.
+- **Database:** managed PostgreSQL 16 with TLS (`sslmode=require` in `NEXUS_DB_URL`), the `nexus_owner` / `nexus_app` roles and daily backups (DATABASE.md §8.2, §11). Migrations run on backend start; **take a manual snapshot before deploying a release that adds a migration**. A failed migration stops startup and the previous version keeps serving.
+- **Frontend (Vercel):** set `NEXUS_API_ORIGIN` to the Render URL and `NEXT_PUBLIC_WS_URL` to `wss://<render host>/ws`.
+- **After the first deploy:** check the real `X-Forwarded-For` chain and adjust `NEXUS_TRUSTED_PROXY_HOPS` if it is not Vercel → Render (2), confirm the session cookie is `Secure`, and change the admin password from its bootstrap value.
+- **Rollback:** redeploy the previous image on Render; migrations are forward-only, so each one must work with the previous backend version (DATABASE.md §10.1).
