@@ -212,7 +212,14 @@ describe("FloorPlanMap", () => {
     expect(document.querySelector("[data-layer='graph']")).not.toBeInTheDocument();
     expect(document.querySelector("[data-layer='explored']")).not.toBeInTheDocument();
 
-    rerenderMap({ layers: { graph: true }, exploration: { visitedNodeIds: [101, 102, 204] } });
+    rerenderMap({
+      layers: { graph: true },
+      exploration: { visitedNodeIds: [101, 102, 204], frontierNodeIds: [103, 202] },
+    });
+    // Frontier nodes are outlined, not filled; only the one on this floor (103) is drawn.
+    const frontier = document.querySelectorAll("[data-frontier-node-id]");
+    expect([...frontier].map((n) => n.getAttribute("data-frontier-node-id"))).toEqual(["103"]);
+    expect(frontier[0]).toHaveAttribute("fill", "none");
     expect(document.querySelectorAll("[data-layer='graph'] [data-node-id]")).toHaveLength(5);
     expect(document.querySelectorAll("[data-explored-node-id]")).toHaveLength(2);
     // The current node (204) is on another floor, so no ring is drawn here.

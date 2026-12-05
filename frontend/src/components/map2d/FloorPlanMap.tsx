@@ -261,6 +261,14 @@ export function FloorPlanMap({
     [exploration, nodesById, floorId],
   );
   const currentExploredId = exploration?.visitedNodeIds.at(-1) ?? null;
+  const frontierNodes = useMemo(
+    () =>
+      (exploration?.frontierNodeIds ?? []).flatMap((nodeId) => {
+        const node = nodesById.get(nodeId);
+        return node !== undefined && node.floorId === floorId ? [node] : [];
+      }),
+    [exploration, nodesById, floorId],
+  );
 
   // Fit target: focused step → route on this floor → whole floor (DESIGN.md §9.3).
   const fitPoints = useMemo<readonly Point[]>(() => {
@@ -614,8 +622,9 @@ export function FloorPlanMap({
               drawOn={animate}
             />
           ) : null}
-          {exploredNodes.length > 0 ? (
+          {exploredNodes.length > 0 || frontierNodes.length > 0 ? (
             <ExploredLayer
+              frontierNodes={frontierNodes}
               nodes={exploredNodes}
               currentNodeId={currentExploredId}
               transform={transform}

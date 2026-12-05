@@ -325,7 +325,7 @@ Controller (HTTP / STOMP) → Service (rules, transactions) → Repository (JPA)
 
 **Contract (from Blueprint §17, extended):**
 - Input: an immutable `Graph`, source node ID, destination node ID, `NavigationPreferences`, and a flag to record a `SearchTrace`.
-- Output: `RouteResult` — status (`FOUND` / `NO_ROUTE`), no-route reason (`UNREACHABLE` / `NO_ACCESSIBLE_ROUTE`), ordered node IDs, ordered edge IDs, total distance, explored-node count, and (if requested) the ordered list of explored node IDs for the Algorithms page (PRD FR-ALG-03).
+- Output: `RouteResult` — status (`FOUND` / `NO_ROUTE`), no-route reason (`UNREACHABLE` / `NO_ACCESSIBLE_ROUTE`), ordered node IDs, ordered edge IDs, total distance, explored-node count, and (if requested) a `SearchTrace`: the ordered explored node IDs and, for each node reached, the step at which it was first discovered — used for the exploration animation and its frontier (PRD FR-ALG-03, DESIGN §9.7).
 
 **Behaviour:**
 - `EdgeFilter` removes edges before search: blocked, unavailable elevators, stairs when avoid-stairs, inaccessible when wheelchair (PRD FR-ACC-01/02/04). One-way edges are only added in their allowed direction (FR-NAV-07).
@@ -838,6 +838,7 @@ MVP choices that keep these doors open: the engine is isolated and stateless; al
 | 1.1 | 2026-11-29 | Added the backend foundation: typed environment configuration, health-only Actuator, RFC 9457 error handling, request correlation, stateless endpoint security, CORS, and local-only OpenAPI documentation. |
 | 1.0 | 2026-11-29 | Initial architecture derived from PRD.md v1.0, DESIGN.md v1.0 and the NEXUS Blueprint |
 | 1.1 | 2026-11-29 | Frontend: Tailwind v4 theme lives in `src/styles/tokens.css`; added `@testing-library/jest-dom` (dev) — approved by the project owner (Person 3), 2026-11-29 |
+| 1.6 | 2026-12-06 | §5.2 IC2: `SearchTrace` adds `discoveredNodes` (node, step) so N3 can return `discoveredNodes` and the Algorithms map can outline the frontier — by Person 3 with the project owner's go-ahead, **needs Person 2 review** (consumer). NFR-PERF-06 measured: 3D view 56 fps (p95 frame 17 ms) on Intel UHD integrated graphics in Edge at 1440×900 while orbiting |
 | 1.5 | 2026-12-05 | §4.5 IC1: `BuildingScene` gains `previousRoute` and `pulseEdgeIds` so the reroute sequence (DESIGN §9.6) also shows in 3D; 3D routes draw on (§9.4) — by Person 3, **needs Person 1's approval** |
 | 1.4 | 2026-12-03 | §4.5 IC1: added `fitInsets` (2D and 3D) and `decorative` (2D) — by Person 3, **needs Person 1's approval**. Routing engine: JaCoCo (build-only plugin) enforces the AGENTS.md §11 90 % line-coverage rule in `mvn verify`; all-pairs tests now also run on the seed loaded through `GraphLoader` (T5.6) |
 | 1.3 | 2026-11-30 | §4.5: IC1 prop list for `FloorPlanMap` and `BuildingScene` written by Person 3 — ✅ **approved by Person 1** (IC1 consumer), 2026-12-01. Installed the approved `three` and `@react-three/fiber` (Drei not needed) |

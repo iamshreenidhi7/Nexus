@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Building2, Pencil, RotateCw } from "lucide-react";
 import { AlgorithmResultPanel } from "@/components/algorithms/AlgorithmResultPanel";
 import { ComparisonTable, type ComparisonEntry } from "@/components/algorithms/ComparisonTable";
-import { ExplorationPlayer, exploredAtStep } from "@/components/algorithms/ExplorationPlayer";
+import {
+  ExplorationPlayer,
+  exploredAtStep,
+  frontierAtStep,
+} from "@/components/algorithms/ExplorationPlayer";
 import { ALGORITHM_LABEL } from "@/components/algorithms/algorithmMeta";
 import { Banner } from "@/components/feedback/Banner";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -345,7 +349,14 @@ function AlgorithmsWorkspace({ mapData, mapFailed, onRetryMap }: WorkspaceProps)
         comparisonRoute={explorationDone ? pathOf(dijkstra) : null}
         exploration={
           shownResult && !explorationDone
-            ? { visitedNodeIds: exploredAtStep(shownResult.exploredNodeIds, step) }
+            ? {
+                visitedNodeIds: exploredAtStep(shownResult.exploredNodeIds, step),
+                frontierNodeIds: frontierAtStep(
+                  shownResult.discoveredNodes,
+                  shownResult.exploredNodeIds,
+                  step,
+                ),
+              }
             : null
         }
         onFloorChange={(id) => session.update({ floorId: id })}

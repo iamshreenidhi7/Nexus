@@ -213,7 +213,14 @@ export interface AlgorithmResult {
   readonly pathEdgeCount: number;
   readonly exploredNodeCount: number;
   readonly exploredNodeIds: readonly number[];
+  readonly discoveredNodes: readonly DiscoveredNode[];
   readonly averageExecutionTimeMicros: number;
+}
+
+/** N3 DiscoveredNode — first reached while expanding the `step`-th explored node (source: 0). */
+export interface DiscoveredNode {
+  readonly nodeId: number;
+  readonly step: number;
 }
 
 /** N3 response — `results` is always `[ASTAR, DIJKSTRA]`. */

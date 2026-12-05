@@ -87,4 +87,6 @@ export interface MapLayers {
 export interface MapExploration {
   /** Nodes visited so far, in exploration order. The last one is the current node. */
   readonly visitedNodeIds: readonly number[];
+  /** Nodes discovered but not yet explored — drawn outlined (DESIGN.md §9.7). */
+  readonly frontierNodeIds?: readonly number[];
 }

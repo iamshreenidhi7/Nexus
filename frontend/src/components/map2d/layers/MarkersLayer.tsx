@@ -201,15 +201,30 @@ export function TransitionBadgesLayer({
 /** Explored nodes on the Algorithms page; the most recent one carries the accent ring (§9.7). */
 export function ExploredLayer({
   nodes,
+  frontierNodes = [],
   currentNodeId,
   transform,
 }: {
   readonly nodes: readonly MapNode[];
+  /** Discovered but not yet explored: outlined, not filled (DESIGN.md §9.7). */
+  readonly frontierNodes?: readonly MapNode[];
   readonly currentNodeId: number | null;
   readonly transform: ViewTransform;
 }) {
   return (
     <g aria-hidden="true" data-layer="explored">
+      {frontierNodes.map((node) => (
+        <circle
+          key={`frontier-${node.id}`}
+          data-frontier-node-id={node.id}
+          {...centre(transform, node)}
+          r={5}
+          fill="none"
+          stroke="var(--color-accent-secondary)"
+          strokeWidth={1.5}
+          strokeDasharray="2 2"
+        />
+      ))}
       {nodes.map((node) => {
         const p = project(transform, node);
         return (

@@ -15,11 +15,13 @@ public record AlgorithmResultResponse(
         int pathEdgeCount,
         int exploredNodeCount,
         List<Long> exploredNodeIds,
+        List<DiscoveredNodeResponse> discoveredNodes,
         double averageExecutionTimeMicros) {
 
     public AlgorithmResultResponse {
         nodeIds = List.copyOf(nodeIds);
         edgeIds = List.copyOf(edgeIds);
         exploredNodeIds = List.copyOf(exploredNodeIds);
+        discoveredNodes = List.copyOf(discoveredNodes);
     }
 }

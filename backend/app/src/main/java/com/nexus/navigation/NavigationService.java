@@ -16,6 +16,7 @@ import com.nexus.graph.NodeService;
 import com.nexus.navigation.dto.AlgorithmInfoResponse;
 import com.nexus.navigation.dto.AlgorithmResultResponse;
 import com.nexus.navigation.dto.CompareResponse;
+import com.nexus.navigation.dto.DiscoveredNodeResponse;
 import com.nexus.navigation.dto.InstructionResponse;
 import com.nexus.navigation.dto.PreferencesResponse;
 import com.nexus.navigation.dto.RouteResponse;
@@ -142,10 +143,13 @@ public class NavigationService {
             }
             RouteResult first = Objects.requireNonNull(traced);
             List<Long> explored = first.searchTrace().map(SearchTrace::exploredNodeIds).orElse(List.of());
+            List<DiscoveredNodeResponse> discovered = first.searchTrace()
+                    .map(trace -> trace.discoveredNodes().stream().map(DiscoveredNodeResponse::from).toList())
+                    .orElse(List.of());
             results.add(new AlgorithmResultResponse(algorithm.name(), first.status(),
                     first.noRouteReason().orElse(null), first.nodeIds(), first.edgeIds(),
                     roundMeters(first.totalDistanceMeters()), first.edgeIds().size(), first.exploredNodeCount(),
-                    explored, Math.round(totalNanos / (double) COMPARE_RUNS / 1000.0 * 10) / 10.0));
+                    explored, discovered, Math.round(totalNanos / (double) COMPARE_RUNS / 1000.0 * 10) / 10.0));
         }
         AlgorithmResultResponse aStar = results.get(0);
         AlgorithmResultResponse dijkstra = results.get(1);

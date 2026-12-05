@@ -6,6 +6,7 @@ import {
   EXPLORATION_STEP_INTERVAL_MS,
   ExplorationPlayer,
   exploredAtStep,
+  frontierAtStep,
 } from "@/components/algorithms/ExplorationPlayer";
 import { TooltipProvider } from "@/components/ui/Tooltip";
 
@@ -76,5 +77,19 @@ describe("ExplorationPlayer", () => {
     expect(exploredAtStep([4, 5, 6], 2)).toEqual([4, 5]);
     expect(exploredAtStep([4], 9)).toEqual([4]);
     expect(exploredAtStep([4], -1)).toEqual([]);
+  });
+
+  it("derives the frontier from the discovery trace", () => {
+    const discovered = [
+      { nodeId: 1, step: 0 },
+      { nodeId: 2, step: 1 },
+      { nodeId: 4, step: 1 },
+      { nodeId: 3, step: 2 },
+    ];
+    const explored = [1, 2, 3];
+    expect(frontierAtStep(discovered, explored, 0)).toEqual([1]);
+    expect(frontierAtStep(discovered, explored, 1)).toEqual([2, 4]);
+    expect(frontierAtStep(discovered, explored, 2)).toEqual([4, 3]);
+    expect(frontierAtStep(discovered, explored, 3)).toEqual([4]);
   });
 });

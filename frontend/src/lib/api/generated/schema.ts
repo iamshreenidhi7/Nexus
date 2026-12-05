@@ -661,6 +661,7 @@ export interface components {
             /** Format: int32 */
             exploredNodeCount: number;
             exploredNodeIds: number[];
+            discoveredNodes: components["schemas"]["DiscoveredNodeResponse"][];
             /** Format: double */
             averageExecutionTimeMicros: number;
         };
@@ -669,6 +670,12 @@ export interface components {
             sameDistance: boolean;
             /** Format: int32 */
             runs: number;
+        };
+        DiscoveredNodeResponse: {
+            /** Format: int64 */
+            nodeId: number;
+            /** Format: int32 */
+            step: number;
         };
         RegisterRequest: {
             name: string;

@@ -133,6 +133,8 @@ class SeedBuildingAllPairsTest {
             }
             assertEquals(d.exploredNodeCount(), d.searchTrace().orElseThrow().exploredNodeIds().size(), context);
             assertEquals(a.exploredNodeCount(), a.searchTrace().orElseThrow().exploredNodeIds().size(), context);
+            assertDiscoveryPrecedesExploration(d, context);
+            assertDiscoveryPrecedesExploration(a, context);
         }
     }
 
@@ -267,6 +269,20 @@ class SeedBuildingAllPairsTest {
             distance += connection.edge().distanceMeters();
         }
         assertEquals(distance, result.totalDistanceMeters(), TOLERANCE, context);
+    }
+
+    /** Every explored node was discovered first, by an earlier explored node; no repeats. */
+    private static void assertDiscoveryPrecedesExploration(RouteResult result, String context) {
+        var trace = result.searchTrace().orElseThrow();
+        java.util.Map<Long, Integer> stepByNode = new java.util.HashMap<>();
+        for (var discovery : trace.discoveredNodes()) {
+            assertTrue(stepByNode.put(discovery.nodeId(), discovery.step()) == null, context + " repeat");
+            assertTrue(discovery.step() <= trace.exploredNodeIds().size(), context);
+        }
+        for (int index = 0; index < trace.exploredNodeIds().size(); index++) {
+            Integer step = stepByNode.get(trace.exploredNodeIds().get(index));
+            assertTrue(step != null && step <= index, context + " explored before discovered");
+        }
     }
 
     private double effectiveCost(Graph graph, RouteResult result, NavigationPreferences preferences) {

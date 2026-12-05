@@ -136,6 +136,20 @@ export function Legend({ showGraphSymbols = false }: LegendProps) {
           "Explored node",
         ],
         [
+          <Swatch key="frontier">
+            <circle
+              cx="10"
+              cy="10"
+              r="5"
+              fill="none"
+              stroke="var(--color-accent-secondary)"
+              strokeWidth="1.5"
+              strokeDasharray="2 2"
+            />
+          </Swatch>,
+          "Frontier (reached, not yet explored)",
+        ],
+        [
           <Swatch key="comparison">
             <line
               x1="1"

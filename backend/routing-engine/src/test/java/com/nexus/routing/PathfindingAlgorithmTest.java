@@ -10,6 +10,7 @@ import com.nexus.routing.model.Graph;
 import com.nexus.routing.model.NavigationPreferences;
 import com.nexus.routing.model.NoRouteReason;
 import com.nexus.routing.model.RouteStatus;
+import com.nexus.routing.model.SearchTrace;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -215,6 +216,34 @@ class PathfindingAlgorithmTest {
 
         assertEquals(List.of(10L), result.edgeIds());
         assertEquals(6, result.totalDistanceMeters());
+    }
+
+    /** DESIGN.md §9.7 frontier: when each node was first reached, by explored-node count. */
+    @ParameterizedTest
+    @MethodSource("algorithms")
+    void recordsWhenEachNodeIsFirstDiscovered(PathfindingAlgorithm algorithm) {
+        Graph graph = new TestGraphBuilder()
+                .node(1, 0, 0, 0).node(2, 3, 0, 0).node(3, 6, 0, 0).node(4, 3, 4, 0)
+                .edge(10, 1, 2, EdgeType.CORRIDOR, 3)
+                .edge(11, 2, 3, EdgeType.CORRIDOR, 3)
+                .edge(12, 1, 4, EdgeType.CORRIDOR, 8)
+                .build();
+
+        var trace = algorithm.findRoute(graph, 1, 3, NavigationPreferences.defaults(), true)
+                .searchTrace().orElseThrow();
+
+        assertEquals(List.of(1L, 2L, 3L), trace.exploredNodeIds());
+        assertEquals(List.of(new SearchTrace.Discovery(1, 0), new SearchTrace.Discovery(2, 1),
+                new SearchTrace.Discovery(4, 1), new SearchTrace.Discovery(3, 2)), trace.discoveredNodes());
+    }
+
+    @Test
+    void sameNodeTraceDiscoversOnlyTheSource() {
+        Graph graph = new TestGraphBuilder().node(1, 0, 0, 0).build();
+        var trace = new DijkstraPathfinder().findRoute(graph, 1, 1, NavigationPreferences.defaults(), true)
+                .searchTrace().orElseThrow();
+        assertEquals(List.of(new SearchTrace.Discovery(1, 0)), trace.discoveredNodes());
+        assertThrows(IllegalArgumentException.class, () -> new SearchTrace.Discovery(1, -1));
     }
 
     @Test

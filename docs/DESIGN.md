@@ -594,7 +594,7 @@ With reduced motion: steps 1, 3 and 4 happen instantly; step 2 has no pulse.
 ### 9.7 Algorithm animation
 
 - Autoplays once after "Run comparison", both panels synchronised by step count.
-- Visited nodes fill to `map.route.explored`; the current node shows a 12 px `accent` ring; the frontier is outlined.
+- Visited nodes fill to `map.route.explored`; the current node shows a 12 px `accent` ring; the frontier (reached but not yet explored, from N3 `discoveredNodes`) is outlined with a dotted `accent.secondary` ring.
 - Final path then draws as a route line in the algorithm's line style.
 - Controls: Play/Pause, Restart. Step-through and speed are Post-MVP (PRD US-F3), except under reduced motion where step-through is required.
 
@@ -818,3 +818,4 @@ Wireframe notation: boxes show regions, not exact sizes.
 | 1.4 | 2026-12-01 | Admin built (Person 1): `DataTable` (§6.13), `EntityDrawer` forms in the side drawer (§7.2; error summary links to fields, `VERSION_CONFLICT` and discard-changes dialogs), `EntityCombobox` for references (code + name + floor badge), `DeleteDialog` naming the item and its dependents, and the Closures tab (§12.6). `IconButton` gains the §6.1 `dangerGhost` variant for table Delete actions. Graph-tab map preview sits beside the table from `bp.lg` (3 : 2 split) |
 | 1.3 | 2026-12-03 | §9.3 route framing: minimum 16 m span and framing inside the uncovered map area; room labels are drawn only when they fit inside the room; Landing preview (§12.1) now uses `FloorPlanMap` in decorative mode with the seed ground floor — by Person 3, **needs Person 1's review** |
 | 1.5 | 2026-12-05 | Hardening by Person 1 (T20.2, T20.5, T20.6): accessibility fixes from the new axe end-to-end checks — the map's "To 2 ↑" floor-change badge now has an accessible name that starts with its visible text (WCAG 2.5.3), and `AlgorithmResultPanel` keeps its hint inside the `<dd>` (valid `<dl>`). Both touch Person 3's components — **needs Person 3's review**. States audit: the map spinner appears only after 300 ms (§8.2), Admin save failures also show a toast (PRD §10.6), Navigate marks a missing From/To inline (PRD §10.3), and the Navigate route drawer opens for every outcome, not only found routes |
+| 1.4 | 2026-12-06 | §9.7 frontier outline implemented (dotted `accent.secondary` ring, in the legend). §11.6 keyboard-only pass of the map flows (J1 deep link → Get route → map zoom/pan/reset → "To 1 ↑" badge; J2 wheelchair switch → elevator route; 3D Q/E/W/S/±/arrows/0 and floor buttons): all operable, focus visible, order skip link → top bar → panel → map → controls → instructions. Screen-reader runs (NVDA, VoiceOver) still to be done by a person — by Person 3 |

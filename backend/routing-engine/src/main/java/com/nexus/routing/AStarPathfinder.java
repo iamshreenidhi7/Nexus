@@ -45,13 +45,16 @@ public final class AStarPathfinder implements PathfindingAlgorithm {
         }
         if (sourceNodeId == destinationNodeId) {
             return RouteResult.found(List.of(sourceNodeId), List.of(), 0, 1,
-                    recordSearchTrace ? Optional.of(new SearchTrace(List.of(sourceNodeId))) : Optional.empty());
+                    recordSearchTrace ? Optional.of(new SearchTrace(List.of(sourceNodeId),
+                            List.of(new SearchTrace.Discovery(sourceNodeId, 0)))) : Optional.empty());
         }
 
         Map<Long, Double> distances = new HashMap<>();
         Map<Long, PreviousStep> previous = new HashMap<>();
         Set<Long> settled = new HashSet<>();
         List<Long> explored = new ArrayList<>();
+        List<SearchTrace.Discovery> discovered = new ArrayList<>();
+        discovered.add(new SearchTrace.Discovery(sourceNodeId, 0));
         PriorityQueue<QueueEntry> queue = new PriorityQueue<>(Comparator
                 .comparingDouble(QueueEntry::priority).thenComparingLong(QueueEntry::nodeId));
         distances.put(sourceNodeId, 0.0);
@@ -64,7 +67,8 @@ public final class AStarPathfinder implements PathfindingAlgorithm {
             }
             explored.add(current.nodeId());
             if (current.nodeId() == destinationNodeId) {
-                return buildFound(destinationNodeId, distances.get(destinationNodeId), previous, explored, recordSearchTrace);
+                return buildFound(destinationNodeId, distances.get(destinationNodeId), previous, explored, discovered,
+                        recordSearchTrace);
             }
             for (Graph.Connection connection : graph.connectionsFrom(current.nodeId())) {
                 Edge edge = connection.edge();
@@ -73,6 +77,9 @@ public final class AStarPathfinder implements PathfindingAlgorithm {
                 }
                 double tentativeDistance = distances.get(current.nodeId()) + costModel.cost(edge, preferences);
                 Double knownDistance = distances.get(connection.targetNodeId());
+                if (knownDistance == null) {
+                    discovered.add(new SearchTrace.Discovery(connection.targetNodeId(), explored.size()));
+                }
                 if (knownDistance == null || tentativeDistance + EPSILON < knownDistance) {
                     distances.put(connection.targetNodeId(), tentativeDistance);
                     previous.put(connection.targetNodeId(), new PreviousStep(current.nodeId(), edge));
@@ -84,11 +91,12 @@ public final class AStarPathfinder implements PathfindingAlgorithm {
         NoRouteReason reason = preferences.wheelchairAccessible()
                 && reachableWithoutAccessibilityConstraints(graph, sourceNodeId, destinationNodeId)
                 ? NoRouteReason.NO_ACCESSIBLE_ROUTE : NoRouteReason.UNREACHABLE;
-        return RouteResult.noRoute(reason, explored.size(), recordSearchTrace ? Optional.of(new SearchTrace(explored)) : Optional.empty());
+        return RouteResult.noRoute(reason, explored.size(),
+                recordSearchTrace ? Optional.of(new SearchTrace(explored, discovered)) : Optional.empty());
     }
 
     private RouteResult buildFound(long destinationNodeId, double distance, Map<Long, PreviousStep> previous,
-            List<Long> explored, boolean recordSearchTrace) {
+            List<Long> explored, List<SearchTrace.Discovery> discovered, boolean recordSearchTrace) {
         List<Long> nodeIds = new ArrayList<>();
         List<Long> edgeIds = new ArrayList<>();
         double physicalDistance = 0;
@@ -104,7 +112,7 @@ public final class AStarPathfinder implements PathfindingAlgorithm {
         java.util.Collections.reverse(nodeIds);
         java.util.Collections.reverse(edgeIds);
         return RouteResult.found(nodeIds, edgeIds, physicalDistance, explored.size(),
-                recordSearchTrace ? Optional.of(new SearchTrace(explored)) : Optional.empty());
+                recordSearchTrace ? Optional.of(new SearchTrace(explored, discovered)) : Optional.empty());
     }
 
     private boolean reachableWithoutAccessibilityConstraints(Graph graph, long sourceNodeId, long destinationNodeId) {

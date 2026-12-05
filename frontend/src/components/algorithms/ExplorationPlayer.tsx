@@ -35,6 +35,21 @@ export function exploredAtStep(
   return exploredNodeIds.slice(0, Math.max(0, step));
 }
 
+/**
+ * The search frontier at `step`: nodes the algorithm had reached (N3 `discoveredNodes`, step
+ * ≤ `step`) but not yet explored. Reads the server's trace; computes no route.
+ */
+export function frontierAtStep(
+  discoveredNodes: readonly { readonly nodeId: number; readonly step: number }[],
+  exploredNodeIds: readonly number[],
+  step: number,
+): readonly number[] {
+  const explored = new Set(exploredAtStep(exploredNodeIds, step));
+  return discoveredNodes
+    .filter((discovery) => discovery.step <= step && !explored.has(discovery.nodeId))
+    .map((discovery) => discovery.nodeId);
+}
+
 /** Play/Pause/Restart controls for the explored-node overlay on the Algorithms map. */
 export function ExplorationPlayer({
   stepCount,

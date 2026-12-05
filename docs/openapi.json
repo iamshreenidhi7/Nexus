@@ -1874,12 +1874,18 @@
               "format" : "int64"
             }
           },
+          "discoveredNodes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiscoveredNodeResponse"
+            }
+          },
           "averageExecutionTimeMicros" : {
             "type" : "number",
             "format" : "double"
           }
         },
-        "required" : [ "algorithm", "averageExecutionTimeMicros", "distanceMeters", "edgeIds", "exploredNodeCount", "exploredNodeIds", "nodeIds", "pathEdgeCount", "reason", "status" ]
+        "required" : [ "algorithm", "averageExecutionTimeMicros", "discoveredNodes", "distanceMeters", "edgeIds", "exploredNodeCount", "exploredNodeIds", "nodeIds", "pathEdgeCount", "reason", "status" ]
       },
       "CompareResponse" : {
         "type" : "object",
@@ -1899,6 +1905,20 @@
           }
         },
         "required" : [ "results", "runs", "sameDistance" ]
+      },
+      "DiscoveredNodeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "nodeId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "step" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "nodeId", "step" ]
       },
       "RegisterRequest" : {
         "type" : "object",

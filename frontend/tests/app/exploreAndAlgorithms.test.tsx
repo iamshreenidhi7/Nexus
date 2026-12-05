@@ -28,6 +28,7 @@ const COMPARE: CompareResponse = {
       algorithm === "ASTAR"
         ? [102, 103, 104, 204, 202, 203]
         : [102, 101, 103, 104, 105, 204, 202, 203],
+    discoveredNodes: [{ nodeId: 102, step: 0 }],
     averageExecutionTimeMicros: algorithm === "ASTAR" ? 40 : 60,
   })),
 };

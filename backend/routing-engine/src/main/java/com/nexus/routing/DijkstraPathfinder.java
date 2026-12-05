@@ -39,12 +39,15 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
         requireSearchNodes(graph, sourceNodeId, destinationNodeId, preferences);
         if (sourceNodeId == destinationNodeId) {
             return RouteResult.found(List.of(sourceNodeId), List.of(), 0, 1,
-                    trace(recordSearchTrace, List.of(sourceNodeId)));
+                    trace(recordSearchTrace, List.of(sourceNodeId),
+                            List.of(new SearchTrace.Discovery(sourceNodeId, 0))));
         }
 
         Map<Long, Double> distances = new HashMap<>();
         Map<Long, PreviousStep> previous = new HashMap<>();
         List<Long> explored = new ArrayList<>();
+        List<SearchTrace.Discovery> discovered = new ArrayList<>();
+        discovered.add(new SearchTrace.Discovery(sourceNodeId, 0));
         Set<Long> settled = new HashSet<>();
         PriorityQueue<QueueEntry> queue = new PriorityQueue<>(Comparator
                 .comparingDouble(QueueEntry::priority).thenComparingLong(QueueEntry::nodeId));
@@ -59,7 +62,7 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
             explored.add(current.nodeId());
             if (current.nodeId() == destinationNodeId) {
                 return buildFoundResult(destinationNodeId, distances.get(destinationNodeId), previous, explored,
-                        recordSearchTrace);
+                        discovered, recordSearchTrace);
             }
             for (Graph.Connection connection : graph.connectionsFrom(current.nodeId())) {
                 Edge edge = connection.edge();
@@ -68,6 +71,9 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
                 }
                 double candidateDistance = distances.get(current.nodeId()) + costModel.cost(edge, preferences);
                 Double knownDistance = distances.get(connection.targetNodeId());
+                if (knownDistance == null) {
+                    discovered.add(new SearchTrace.Discovery(connection.targetNodeId(), explored.size()));
+                }
                 if (knownDistance == null || candidateDistance + EPSILON < knownDistance) {
                     distances.put(connection.targetNodeId(), candidateDistance);
                     previous.put(connection.targetNodeId(), new PreviousStep(current.nodeId(), edge));
@@ -76,7 +82,7 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
             }
         }
         return RouteResult.noRoute(noRouteReason(graph, sourceNodeId, destinationNodeId, preferences), explored.size(),
-                trace(recordSearchTrace, explored));
+                trace(recordSearchTrace, explored, discovered));
     }
 
     private void requireSearchNodes(Graph graph, long sourceNodeId, long destinationNodeId,
@@ -90,7 +96,7 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
     }
 
     private RouteResult buildFoundResult(long destinationNodeId, double distance, Map<Long, PreviousStep> previous,
-            List<Long> explored, boolean recordSearchTrace) {
+            List<Long> explored, List<SearchTrace.Discovery> discovered, boolean recordSearchTrace) {
         List<Long> nodeIds = new ArrayList<>();
         List<Long> edgeIds = new ArrayList<>();
         double physicalDistance = 0;
@@ -105,7 +111,7 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
         }
         java.util.Collections.reverse(nodeIds);
         java.util.Collections.reverse(edgeIds);
-        return RouteResult.found(nodeIds, edgeIds, physicalDistance, explored.size(), trace(recordSearchTrace, explored));
+        return RouteResult.found(nodeIds, edgeIds, physicalDistance, explored.size(), trace(recordSearchTrace, explored, discovered));
     }
 
     private NoRouteReason noRouteReason(Graph graph, long sourceNodeId, long destinationNodeId,
@@ -138,8 +144,9 @@ public final class DijkstraPathfinder implements PathfindingAlgorithm {
         return false;
     }
 
-    private Optional<SearchTrace> trace(boolean recordSearchTrace, List<Long> explored) {
-        return recordSearchTrace ? Optional.of(new SearchTrace(explored)) : Optional.empty();
+    private Optional<SearchTrace> trace(boolean recordSearchTrace, List<Long> explored,
+            List<SearchTrace.Discovery> discovered) {
+        return recordSearchTrace ? Optional.of(new SearchTrace(explored, discovered)) : Optional.empty();
     }
 
     private record QueueEntry(long nodeId, double priority) {

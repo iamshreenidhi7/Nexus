@@ -539,7 +539,10 @@ AlgorithmResult:
 | `pathEdgeCount` | number |
 | `exploredNodeCount` | number |
 | `exploredNodeIds` | number[] — order of exploration, for animation |
+| `discoveredNodes` | DiscoveredNode[] — when each node was first reached, for the frontier outline (DESIGN §9.7) |
 | `averageExecutionTimeMicros` | number |
+
+DiscoveredNode: `nodeId` (number), `step` (number) — the node was first reached while expanding the `step`-th explored node (1-based); the source has `step` 0. At animation step *s* (first *s* explored nodes shown), the frontier is every node with `step` ≤ *s* that is not among the first *s* explored nodes. In discovery order.
 
 Not registered as an active route; not recorded in history. Errors as N2.
 
@@ -888,6 +891,7 @@ Startup fails with a clear message if a required variable is missing, the JWT se
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-06 | N3 AlgorithmResult: added `discoveredNodes` (DiscoveredNode) for the Algorithms-page frontier outline — added by Person 3 with the project owner's go-ahead; **needs Person 4 (owner) and Person 2 review** |
 | — | 2026-11-29 | All decisions in §15 approved by the project owner with the recommended options |
 | 1.0 | 2026-11-29 | Initial API specification derived from PRD.md, ARCHITECTURE.md and DATABASE.md v1.0 |
 | — | 2026-12-01 | §7 real-time contract (IC5, IMPLEMENTATION_PLAN T16.1) approved by Person 1 (consumer); mirrored in `frontend/src/lib/realtime/types.ts` (T16.9) |
