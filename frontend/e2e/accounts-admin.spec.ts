@@ -86,7 +86,7 @@ test.describe("J5 — admin adds a room and it becomes routable (SC-8)", () => {
       const node = await (await saved).json();
       // Clean-up runs last-in-first-out: location, then edge, then node.
       onCleanup(() => admin.remove("nodes", node.id));
-      await expect(page.getByText("Node saved.")).toBeVisible();
+      await expect(page.getByText("Node saved.", { exact: true })).toBeVisible();
 
       // Connect it and give it a room (API: the forms are covered by unit tests).
       const neighbour = map.nodes.find(
