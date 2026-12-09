@@ -36,6 +36,7 @@ pg_dump --dbname="$NEXUS_BACKUP_DB_URL" --schema=nexus --format=custom --compres
         --no-owner --no-privileges \
   | gpg --batch --yes --encrypt --recipient "$NEXUS_BACKUP_GPG_RECIPIENT" --output "$out"
 
-# Integrity record for the restore test.
-sha256sum "$out" > "$out.sha256"
+# Integrity record for the restore test. Store the bare file name so the check works from any
+# directory and after the pair is copied elsewhere (restore-test.sh checks it in the file's folder).
+(cd "$dir" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
 echo "Backup written: $out"

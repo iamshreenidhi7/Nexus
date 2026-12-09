@@ -95,6 +95,13 @@ message is JSON with `type` and `sentAt`.
 Connection and enforcement details (origin checks, heartbeats, limits,
 reconnection, and lifecycle) remain exactly as specified in API.md §7.
 
+**T16.9 review (Person 4, 2026-12-09):** `backend/…/realtime/RealtimeMessages.java`,
+`frontend/src/lib/realtime/types.ts` and API.md §7.3 agree on every message type and
+field: names, `sentAt`, the `NO_ROUTE` reasons including `RECALCULATION_FAILED`, and
+`blockedReason` / `causeLabel` as nullable strings. `REROUTED.route` reuses the N2
+`RouteResponse` type, which `generatedContract.test.ts` checks against the spec.
+No changes needed.
+
 ## DTO field check (T7.4)
 
 Checked against API.md §6.0 on 2026-12-05: the backend response records use exactly
