@@ -28,6 +28,11 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Check Docker for Testcontainers
+        # The integration tests start PostgreSQL through Testcontainers; fail fast with a clear
+        # message if the runner's Docker daemon is not reachable.
+        run: docker version
+
       - name: Build and test backend
         run: mvn --batch-mode --no-transfer-progress verify
 
