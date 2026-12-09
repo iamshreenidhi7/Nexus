@@ -80,8 +80,48 @@ both variables (DB2 option b); plan the switch for when the plan allows two role
   `NexusApplicationTest` (Flyway and Hibernate validation), `DatabaseSchemaTest` and
   `SeedGraphAllPairsTest` against the restored data. Drop the scratch database after.
 
+### Rehearsal (2026-12-09, local Docker — not the production test)
+
+Every script was run end to end against stand-ins, so the production run is a repeat of
+known-good steps:
+
+1. A PostgreSQL 16 "production" container with TLS on; `provision-roles.sql` run over
+   `sslmode=require` as the admin user, exactly as the file header documents.
+2. The backend started with `nexus_owner` for Flyway and `nexus_app` at runtime: all
+   7 migrations and the seed applied; every app connection was `nexus_app` over SSL;
+   `nexus_owner` owned schema `nexus`; `nexus_app` could not create objects or update
+   `route_history`. An admin blocked a corridor through the API.
+3. `backup.sh` produced a GPG-encrypted dump (files `0600`) and refused a URL without TLS.
+4. `restore-test.sh`, run from another directory into an empty scratch database: checksum
+   OK, restore OK, `verify-restore.sql` passed (7 migrations, 1 admin, the blocked edge
+   matched its active obstacle), then `NexusApplicationTest`, `DatabaseSchemaTest` and
+   `SeedGraphAllPairsTest` passed (the privilege check skips by design: a scratch database
+   has no `nexus_app` role).
+
+Fixes from the rehearsal: the checksum file now stores the bare file name (it failed when
+checked from another directory); the restore test clears live closures in the scratch copy
+before the routing tests (any real backup with an open closure failed the seed-shape check);
+`.gitattributes` keeps `*.sh`/`*.sql` LF so Windows checkouts still run in Linux containers.
+
+Running the jar directly on a Windows machine whose time zone is `Asia/Calcutta`: start it
+with `-Duser.timezone=UTC`, as PostgreSQL 16 on Debian rejects that legacy zone name. The
+production Docker image already runs in UTC.
+
+### Production checklist (needs the hosting account)
+
+- [ ] T0.4 Confirm the database plan allows two login roles, TLS, private access and
+      ≥ 7-day daily backups; otherwise record DB2 option (b) in DATABASE.md §14.
+- [ ] T21.1 Create the instance and run `provision-roles.sql` (passwords from a password
+      manager, passed only via `--set`).
+- [ ] T21.1 Enter `NEXUS_DB_URL` (with `sslmode=require`), both usernames and passwords in
+      Render; deploy; confirm `/actuator/health` is `UP`.
+- [ ] T21.7 Generate the backup GPG key pair offline; store the private key with Person 4
+      and the project owner; run `backup.sh`.
+- [ ] T21.7 Run `restore-test.sh` on that backup into a scratch database, drop the scratch
+      database afterwards, and log the result below.
+
 ### Restore test log
 
 | Date | Backup | Result | Run by |
 |---|---|---|---|
-| — | — | Not yet run (due before the MVP demo) | — |
+| — | — | Production test not yet run (due before the MVP demo); see the rehearsal above | — |

@@ -28,7 +28,10 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 
 if [ -f "$backup.sha256" ]; then
   echo "== Checking backup integrity"
-  sha256sum --check "$backup.sha256"
+  (cd "$(dirname "$backup")" && sha256sum --check "$(basename "$backup").sha256")
+else
+  echo "Refusing: no checksum file $backup.sha256 next to the backup" >&2
+  exit 1
 fi
 
 echo "== Restoring $backup into the scratch database"
@@ -38,6 +41,15 @@ gpg --batch --decrypt "$backup" \
 
 echo "== SQL sanity checks"
 psql "$NEXUS_RESTORE_DB_URL" --quiet --file="$root/database/scripts/verify-restore.sql"
+
+echo "== Clearing live closures in the scratch copy"
+# Closures and elevator outages are transient operational state; the checks above have already
+# verified they restored consistently. The routing tests run on the building as designed, so reopen
+# everything here. This only ever touches the scratch database named in NEXUS_RESTORE_DB_URL.
+psql "$NEXUS_RESTORE_DB_URL" --quiet -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE nexus.obstacles SET resolved_at = now() WHERE resolved_at IS NULL;
+UPDATE nexus.navigation_edges SET blocked = false, available = true WHERE blocked OR NOT available;
+SQL
 
 echo "== Schema validation and all-pairs routing test against the restored data"
 # NexusApplicationTest starts the backend (Flyway validate + Hibernate ddl-auto=validate);

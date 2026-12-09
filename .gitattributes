@@ -1,0 +1,4 @@
+# Scripts run inside Linux containers and CI (PostgreSQL init, backup and restore). Keep them LF even
+# on Windows checkouts with core.autocrlf=true; a CRLF shell script fails with "set: Illegal option -".
+*.sh  text eol=lf
+*.sql text eol=lf
